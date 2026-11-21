@@ -25,8 +25,8 @@ suppressMessages({
 
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
-cat("Loading rds/model_brms_m19_poparts_eduprestige.rds ...\n")
-fit <- readRDS("rds/model_brms_m19_poparts_eduprestige.rds")
+cat("Loading rds/model_brms_m19_poparts_eduprestige_imp.rds ...\n")
+fit <- readRDS("rds/model_brms_m19_poparts_eduprestige_imp.rds")
 dr <- as_draws_df(fit)
 
 pick <- function(dr, cands) {

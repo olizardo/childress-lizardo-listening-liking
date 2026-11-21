@@ -6,14 +6,14 @@ stopifnot(!is.na(N), N %in% 1:5)
 library(brms)
 library(posterior)
 
-fit <- readRDS(sprintf("rds/model_brms_m1_corrected_v2.rds", N))
+fit <- readRDS(sprintf("rds/original_sample_1450/model_brms_m1_corrected_v2.rds", N))
 draws <- as_draws_df(fit)
 rhat_values <- summarise_draws(draws, "rhat")$rhat
 ess_values <- summarise_draws(draws, "ess_bulk", "ess_tail")
 sampler_params <- nuts_params(fit)
 n_divergent <- sum(sampler_params$Value[sampler_params$Parameter == "divergent__"])
 n_treedepth <- sum(sampler_params$Value[sampler_params$Parameter == "treedepth__"] >= 13)
-waic_result <- readRDS(sprintf("rds/waic_m1_corrected_v2.rds", N))
+waic_result <- readRDS(sprintf("rds/original_sample_1450/waic_m1_corrected_v2.rds", N))
 
 lines <- c(
   sprintf("Model 1 v2 (corrected) diagnostics", N),

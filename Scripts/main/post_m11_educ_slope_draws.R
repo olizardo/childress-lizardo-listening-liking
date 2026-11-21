@@ -3,7 +3,7 @@
 #'   keeps (1 + child_arts + educ2 | genre_id) on the two liking equations and
 #'   drops the education slope only from the underclaiming equation, so the
 #'   overclaiming education slope that Figure 6 plots is estimated in this fit.
-#'   This script loads rds/model_brms_m11_educarts_liking.rds, adds the
+#'   This script loads rds/model_brms_m11_educarts_liking_imp.rds, adds the
 #'   population slope to each genre's random slope in the Like Only equation,
 #'   and writes all 10,000 post-warmup draws as a long table of draws by genre,
 #'   so the figure can carry the same half-eye slabs as Figure 5.
@@ -32,7 +32,7 @@ genre_names <- c(
 )
 
 cat("Loading M11 fit (arts and education slopes on the two liking equations)...\n")
-fit <- readRDS("rds/model_brms_m11_educarts_liking.rds")
+fit <- readRDS("rds/model_brms_m11_educarts_liking_imp.rds")
 
 tb <- fit |>
   spread_draws(b_muLikeOnly_educ2, r_genre_id__muLikeOnly[genre_id, term]) |>

@@ -39,7 +39,7 @@ genre_names <- c(
 )
 state_levels <- c("Neither", "ListenOnly", "LikeOnly", "Both")
 
-df_long <- read_dta("dta/analysis_model_input.dta") |>
+df_long <- read_dta("dta/analysis_model_input_imputed.dta") |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -57,8 +57,8 @@ stopifnot(is.factor(df_long$race5), is.factor(df_long$platform))
 cat("platform levels:", paste(levels(df_long$platform), collapse = ", "), "\n")
 cat("race5 levels:", paste(levels(df_long$race5), collapse = ", "), "\n")
 
-cat("Loading rds/model_brms_m1_corrected_v2.rds ...\n")
-fit <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+cat("Loading rds/model_brms_m1_corrected_v2_imp.rds ...\n")
+fit <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 
 # Descriptive counterpart: share of dyads that are not in Neither.
 descr <- df_long |>

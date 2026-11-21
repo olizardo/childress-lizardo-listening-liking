@@ -14,8 +14,8 @@
 #'                                       (Figures 7, 9 and the education overlay)
 #'   cache/m11_correlations.csv          draw-level correlations: arts odds vs
 #'                                       prestige, education slope vs prestige,
-#'                                       arts slope vs racial ratio, intercept vs
-#'                                       arts slope, education vs arts slope
+#'                                       intercept vs arts slope, education vs
+#'                                       arts slope
 #'   cache/m11_intercept_educ_genre.csv  intercept at mean education against the
 #'                                       education slope (Figure 8)
 #'   cache/m11_intercept_educ_correlation.csv  correlations behind Figure 8
@@ -42,13 +42,13 @@ genre_names <- c(
   "17" = "Oldies", "18" = "Opera", "19" = "Rap/Hip Hop", "20" = "Reggae"
 )
 
-# Person-level mean of educ2 in dta/analysis_model_input.dta (1,450 respondents).
+# Person-level mean of educ2 in dta/analysis_model_input_imputed.dta (1,450 respondents).
 mean_educ <- 3.265517
 
-cat("Loading rds/model_brms_m11_educarts_liking.rds ...\n")
-fit <- readRDS("rds/model_brms_m11_educarts_liking.rds")
+cat("Loading rds/model_brms_m11_educarts_liking_imp.rds ...\n")
+fit <- readRDS("rds/model_brms_m11_educarts_liking_imp.rds")
 prest <- readRDS("rds/ame_genre_constrained.rds") |>
-  select(genre_name, ratio_col, ratio_black)
+  select(genre_name, ratio_col)
 stopifnot(nrow(prest) == 20)
 
 dr <- as_draws_matrix(fit)
@@ -151,7 +151,6 @@ cor_draws <- like |>
   summarise(
     arts_prestige_pearson = cor(arts_total, ratio_col, method = "pearson"),
     arts_prestige_spearman = cor(arts_total, ratio_col, method = "spearman"),
-    arts_racial_spearman = cor(arts_total, ratio_black, method = "spearman"),
     educ_prestige_pearson = cor(educ_total, ratio_col, method = "pearson"),
     educ_prestige_spearman = cor(educ_total, ratio_col, method = "spearman"),
     educ_arts_pearson = cor(educ_total, arts_total, method = "pearson"),

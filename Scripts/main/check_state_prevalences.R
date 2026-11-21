@@ -4,7 +4,7 @@
 library(brms)
 library(data.table)
 
-fit <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+fit <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 
 # Thin to 2000 evenly spaced draws to keep memory and time manageable
 draws_idx <- round(seq(1, ndraws(fit), length.out = 2000))

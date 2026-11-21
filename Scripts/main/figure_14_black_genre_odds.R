@@ -20,7 +20,7 @@ library(ggplot2)
 library(ggdist)
 
 cat("Reading Model 17 race slope draws...\n")
-draws <- read.csv("cache/m17_genre_race_slope_draws.csv", stringsAsFactors = FALSE)
+draws <- read.csv("cache/m17_genre_race_slope_draws_imp.csv", stringsAsFactors = FALSE)
 stopifnot(n_distinct(draws$genre_name) == 20, !any(is.na(draws$odds_ratio)),
           all(c("Overclaiming", "Underclaiming") %in% draws$State))
 

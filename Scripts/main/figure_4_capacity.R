@@ -11,9 +11,9 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 
-cat("Loading corrected model input (dta/analysis_model_input.dta; identical to every corrected fit's data)\n")
+cat("Loading corrected model input (dta/analysis_model_input_imputed.dta; identical to every corrected fit's data)\n")
 library(haven)
-df <- read_dta("dta/analysis_model_input.dta") |>
+df <- read_dta("dta/analysis_model_input_imputed.dta") |>
   mutate(
     engagement_state = factor(
       as.integer(engagement_state),

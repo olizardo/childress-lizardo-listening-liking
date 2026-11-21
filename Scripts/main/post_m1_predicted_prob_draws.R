@@ -20,8 +20,8 @@ suppressMessages({
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 set.seed(6197)
 
-cat("Loading rds/model_brms_m1_corrected_v2.rds ...\n")
-fit <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+cat("Loading rds/model_brms_m1_corrected_v2_imp.rds ...\n")
+fit <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 
 nd_base <- fit$data
 states <- levels(nd_base$engagement_state)

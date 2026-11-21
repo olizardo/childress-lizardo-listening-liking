@@ -3,9 +3,9 @@
 #'   baseline crossed random-intercepts model on the corrected model input
 #'   with a wider fixed-effect prior (normal(0, 3) instead of normal(0, 1.5))
 #'   and compares the headline child_arts coefficients against
-#'   rds/model_brms_m1_corrected_v2.rds. Sampling settings match the
+#'   rds/model_brms_m1_corrected_v2_imp.rds. Sampling settings match the
 #'   corrected M1 v2 fit (iter 6000 / warmup 2500, adapt_delta 0.995).
-#'   Output: rds/model_brms_m1_wideprior_corrected.rds +
+#'   Output: rds/model_brms_m1_wideprior_corrected_imp.rds +
 #'   cache/prior_sensitivity_model1.csv
 
 library(cmdstanr)
@@ -16,7 +16,7 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta") |>
+df_long <- read_dta("dta/analysis_model_input_imputed.dta") |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -79,13 +79,13 @@ fit_wide <- brm(
   warmup = 2500,
   control = list(adapt_delta = 0.995, max_treedepth = 13),
   backend = "cmdstanr",
-  file = "rds/model_brms_m1_wideprior_corrected",
+  file = "rds/model_brms_m1_wideprior_corrected_imp",
   file_refit = "on_change",
   seed = 15556
 )
 
 cat("Loading corrected Model 1 v2 fit for comparison...\n")
-fit_orig <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+fit_orig <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 
 extract_child_arts <- function(fit, label) {
   draws <- brms::as_draws_df(fit)

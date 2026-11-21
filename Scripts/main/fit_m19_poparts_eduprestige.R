@@ -38,7 +38,11 @@ genre_names <- c(
 )
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta") |>
+out_stem <- Sys.getenv("PA_OUT_STEM", "m19_poparts_eduprestige")
+cache_suffix <- Sys.getenv("PA_CACHE_SUFFIX", "")
+cat("Input:", Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta"), "| output stem:", out_stem, "\n")
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta")) |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -140,20 +144,20 @@ fit <- brm(
   seed = 4217,
   backend = "cmdstanr",
   control = list(adapt_delta = 0.98, max_treedepth = 14),
-  file = "rds/model_brms_m19_poparts_eduprestige",
+  file = file.path("rds", paste0("model_brms_", out_stem)),
   file_refit = "always"
 )
 
 print(summary(fit))
 
-sink("cache/diagnostics_m19.txt")
+sink(paste0("cache/diagnostics_m19", cache_suffix, ".txt"))
 cat("== Model 19 (arts x popularity, education x prestige, restricted 80-slope structure) ==\n")
 print(max(rhat(fit)))
 cat("min bulk ESS ratio:", min(neff_ratio(fit)), "\n")
 cat("Divergences:", sum(nuts_params(fit, "divergent__")$Value != 0), "\n")
 cat("Max treedepth hits:", sum(nuts_params(fit, "treedepth__")$Value >= 14), "\n")
 sink()
-cat(readLines("cache/diagnostics_m19.txt"), sep = "\n")
+cat(readLines(paste0("cache/diagnostics_m19", cache_suffix, ".txt")), sep = "\n")
 
 # Which moderator pairs with which exposure, in which equation?
 # Each interaction is per unit of the centered moderator.
@@ -194,14 +198,14 @@ rows <- lapply(c("muListenOnly", "muLikeOnly", "muBoth"), function(st) {
 })
 
 m19 <- bind_rows(rows)
-write.csv(m19, "cache/matched_moderators_test.csv", row.names = FALSE)
+write.csv(m19, paste0("cache/matched_moderators_test", cache_suffix, ".csv"), row.names = FALSE)
 cat("\n===== MATCHED MODERATORS: ARTS x POPULARITY, EDUCATION x PRESTIGE (Model 19) =====\n")
 print(m19)
-cat("Saved cache/matched_moderators_test.csv\n")
+cat("Saved cache/matched_moderators_test", cache_suffix, ".csv\n", sep = "")
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m19_poparts_eduprestige.rds")
+saveRDS(waic_res, file.path("rds", paste0("waic_", out_stem, ".rds")))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m19_poparts_eduprestige.rds")
+saveRDS(fit, file.path("rds", paste0("model_brms_", out_stem, ".rds")))
 cat("Done: rds/model_brms_m19_poparts_eduprestige.rds\n")

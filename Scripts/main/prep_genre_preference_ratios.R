@@ -1,11 +1,12 @@
-#' @title Prestige and racial preference ratios by genre (corrected data)
+#' @title College preference ratio by genre (corrected data)
 #' @description Writes rds/ame_genre_constrained.rds, replacing the
 #'   orphaned legacy rds/ame_genre_constrained.rds (no writing script; audit
 #'   2026-11-11). For each of the 20 genres:
 #'   ratio_col = P(likes genre | educ2 >= BA) / P(likes genre | educ2 <= HS grad)
-#'   ratio_black = P(likes genre | race5 == Black) / P(likes genre | race5 == White)
+#'   The racial preference ratio this script used to build was dropped from the
+#'   paper on 2026-11-20 and is no longer computed.
 #'   where "likes" = engagement_state in {LikeOnly, Both} in the corrected model
-#'   input dta/analysis_model_input.dta. Ratios use person-level denominators
+#'   input dta/analysis_model_input_imputed.dta. Ratios use person-level denominators
 #'   (each person appears once per genre).
 
 library(haven)
@@ -19,11 +20,10 @@ genre_names <- c(
   "17" = "Oldies", "18" = "Opera", "19" = "Rap/Hip Hop", "20" = "Reggae"
 )
 
-d <- read_dta("dta/analysis_model_input.dta") |>
+d <- read_dta("dta/analysis_model_input_imputed.dta") |>
   mutate(
     likes = as.integer(engagement_state) %in% c(3, 4),  # LikeOnly, Both
     educ2 = as.integer(educ2),
-    race5 = as.integer(race5),
     genre_name = genre_names[as.character(genre_id)]
   )
 
@@ -32,25 +32,20 @@ stopifnot(!any(is.na(d$genre_name)))
 d <- d |>
   mutate(
     college = !is.na(educ2) & educ2 >= 5,
-    hs      = !is.na(educ2) & educ2 <= 2,  # HS grad or less, matching the manuscript
-    black   = !is.na(race5) & race5 == 2,
-    white   = !is.na(race5) & race5 == 1
+    hs      = !is.na(educ2) & educ2 <= 2  # HS grad or less, matching the manuscript
   )
-cat("Missing covariates dropped: educ2", sum(is.na(d$educ2)), "of", nrow(d),
-    "; race5", sum(is.na(d$race5)), "\n")
+cat("Missing covariates dropped: educ2", sum(is.na(d$educ2)), "of", nrow(d), "\n")
 
 ame <- d |>
   group_by(genre_name) |>
   summarise(
     p_college = mean(likes[college]),
     p_hs      = mean(likes[hs]),
-    p_black   = mean(likes[black]),
-    p_white   = mean(likes[white]),
     .groups = "drop"
   ) |>
-  mutate(ratio_col = p_college / p_hs, ratio_black = p_black / p_white)
+  mutate(ratio_col = p_college / p_hs)
 
-stopifnot(nrow(ame) == 20, !any(is.na(ame$ratio_col)), !any(is.na(ame$ratio_black)))
+stopifnot(nrow(ame) == 20, !any(is.na(ame$ratio_col)))
 
 dir.create("rds", showWarnings = FALSE)
 saveRDS(ame, "rds/ame_genre_constrained.rds")

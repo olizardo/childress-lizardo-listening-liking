@@ -6,7 +6,7 @@ library(dplyr)
 library(knitr)
 options(knitr.kable.NA = "—")
 
-m_intercepts <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+m_intercepts <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 draws <- as_draws_df(m_intercepts)
 
 # Asymptotic Posterior Wald-Type Statistic

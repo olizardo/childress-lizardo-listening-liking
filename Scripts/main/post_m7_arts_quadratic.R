@@ -17,7 +17,7 @@ suppressMessages({
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading saved M7 fit...\n")
-fit <- readRDS("rds/model_brms_m7_artsquad.rds")
+fit <- readRDS(Sys.getenv("PA_M7_FIT", "rds/model_brms_m7_artsquad_imp.rds"))
 dr <- brms::as_draws_df(fit)
 cat("Draws:", nrow(dr), "\n")
 
@@ -32,7 +32,7 @@ cat("arts_mean:", round(arts_mean, 4), "\n")
 
 cat("Computing WAIC...\n")
 waic_res <- brms::waic(fit)
-saveRDS(waic_res, "rds/waic_m7_artsquad.rds")
+saveRDS(waic_res, paste0("rds/waic_", tools::file_path_sans_ext(basename(Sys.getenv("PA_M7_FIT", "rds/model_brms_m7_artsquad_imp.rds"))), ".rds"))
 cat("\n===== WAIC: m7_artsquad =====\n")
 print(waic_res)
 
@@ -57,7 +57,7 @@ h2b <- dplyr::bind_rows(lapply(c("muListenOnly", "muLikeOnly", "muBoth"), functi
 }))
 
 dir.create("cache", showWarnings = FALSE)
-write.csv(h2b, "cache/h2b_quadratic_arts.csv", row.names = FALSE)
+write.csv(h2b, "cache/h2b_quadratic_arts_imp.csv", row.names = FALSE)
 cat("\n===== H2B: QUADRATIC ARTS EXPOSURE =====\n")
 print(h2b)
 cat("Saved cache/h2b_quadratic_arts.csv\n")

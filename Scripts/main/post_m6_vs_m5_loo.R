@@ -31,8 +31,8 @@ get_loo <- function(fit_path, loo_path) {
   l
 }
 
-loo_m5 <- get_loo("rds/model_brms_m5_corrected.rds", "rds/loo_m5_corrected.rds")
-loo_m6 <- get_loo("rds/model_brms_m6_educslopes.rds", "rds/loo_m6_educslopes.rds")
+loo_m5 <- get_loo("rds/original_sample_1450/model_brms_m5_corrected.rds", "rds/original_sample_1450/loo_m5_corrected.rds")
+loo_m6 <- get_loo("rds/original_sample_1450/model_brms_m6_educslopes.rds", "rds/original_sample_1450/loo_m6_educslopes.rds")
 
 cmp <- brms::loo_compare(list("M5 (no education slopes)" = loo_m5,
                               "M6 (education slopes)" = loo_m6))

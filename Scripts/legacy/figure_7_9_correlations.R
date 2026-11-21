@@ -4,6 +4,9 @@
 #'   Scripts/main/post_m11_genre_effects.R from local Model 11 (paper Model 3,
 #'   the restricted arts-and-education random-slope fit). Reads no fit, so it
 #'   rebuilds in seconds.
+#'   Superseded. It still selects ratio_black, the racial preference ratio that
+#'   was dropped from the project on 2026-11-20, so a rerun now fails on the
+#'   missing column; the surviving figures are Scripts/main/figure_7_prestige_odds.R.
 #'   Outputs:
 #'   Plots/fig7_intercept_vs_slope.png  (both axes carry 95% credible intervals)
 #'   Plots/fig9_prestige_vs_odds.png

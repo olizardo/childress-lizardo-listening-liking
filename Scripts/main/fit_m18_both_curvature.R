@@ -27,7 +27,12 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta") |>
+# Imputed-sample support (2026-11-21): PA_INPUT / PA_OUT_STEM follow the
+# pattern of fit_m1_baseline.R; defaults select the imputed sample.
+stem <- Sys.getenv("PA_OUT_STEM", "m18_both_curvature_imp")
+sfx <- if (grepl("_imp$", stem)) "_imp" else ""
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input_imputed.dta")) |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -112,7 +117,7 @@ fit <- brm(
 
 print(summary(fit))
 
-sink("cache/diagnostics_m18.txt")
+sink(paste0("cache/diagnostics_m18", sfx, ".txt"))
 cat("== Model 18 (quadratic arts exposure and education), corrected data ==\n")
 print(max(rhat(fit)))
 cat("min bulk ESS ratio:", min(neff_ratio(fit)), "\n")
@@ -121,13 +126,13 @@ cat("Max treedepth hits:", sum(nuts_params(fit, "treedepth__")$Value >= 13), "\n
 cat("\nCentered curvature and linear terms:\n")
 print(fixef(fit)[grep("arts_c|educ_c", rownames(fixef(fit))), ])
 sink()
-cat(readLines("cache/diagnostics_m18.txt"), sep = "\n")
+cat(readLines(paste0("cache/diagnostics_m18", sfx, ".txt")), sep = "\n")
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m18_both_curvature.rds")
+saveRDS(waic_res, paste0("rds/waic_", stem, ".rds"))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m18_both_curvature.rds")
+saveRDS(fit, paste0("rds/model_brms_", stem, ".rds"))
 
 # Curvature verdict for both predictors: sign, credibility, vertex in the
 # original metric, and the share of draws with the vertex inside the range.
@@ -156,7 +161,7 @@ curv <- bind_rows(
   quad_table("arts", arts_mean, 1, 7),
   quad_table("educ", educ_mean, 1, 6)
 )
-write.csv(curv, "cache/m18_curvature.csv", row.names = FALSE)
+write.csv(curv, paste0("cache/m18_curvature", sfx, ".csv"), row.names = FALSE)
 cat("\n===== MODEL 18: CURVATURE IN ARTS EXPOSURE AND EDUCATION =====\n")
 print(curv)
 cat("Saved cache/m18_curvature.csv\n")

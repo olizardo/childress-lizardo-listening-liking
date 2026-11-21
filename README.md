@@ -2,9 +2,12 @@
 
 Survey respondents state liking for a genre in the abstract while that genre is
 absent from the artists and songs in their recent playlists. This repository
-reproduces the analysis for 1,450 respondents crossed with 20 genres (28,655
-person-genre rows): Bayesian crossed random-effects multinomial logits fitted
-with `brms` on CmdStan.
+reproduces the analysis for respondents crossed with 20 genres: Bayesian crossed
+random-effects multinomial logits fitted with `brms` on CmdStan. Since the
+race recode of 2026-11-20 the model input is 1,548 respondents (30,566
+person-genre rows); the fits saved in `rds/` and every published number still
+come from the earlier 1,450-respondent input (28,655 rows), so a full rerun is
+outstanding.
 
 Every manuscript table and figure traces to a script listed below. The
 manuscript itself is a Google Doc and is not in this repository.
@@ -74,7 +77,10 @@ Never load two full `brmsfit` objects in one R process.
    `cache/`; `Scripts/main/make_table5_fit_comparison.R` writes Table 5. The results are
    copied into `Tabs/`.
 5. **Figures.** One script per figure, listed below. Each writes to `Plots/` at
-   300 dpi and, where relevant, a CSV to `cache/`.
+   300 dpi and, where relevant, a CSV to `cache/`. As of 2026-11-21 `Plots/`
+   holds PNGs only: stray CSV/MD/TXT copies left from earlier directory
+   layouts were deleted when byte-identical to their `cache/` twins and
+   archived otherwise (`archive/superseded_2026-11-21/plots_strays/`).
 6. **Sensitivity checks.** Independent scripts, listed below; none of them feeds
    a table or figure.
 
@@ -101,6 +107,8 @@ Slurm wrappers sit beside their R scripts (`Scripts/main/submit_<stem>.sh`).
 | :--- | :--- | :--- | :--- |
 | 1 | `Tabs/table1_wald.md` | `Scripts/main/make_tables.R` | M1 v2 |
 | 1b | `Tabs/table1b_wald_normality_check.md` | `Scripts/main/make_tables.R` | M1 v2 |
+| Desc | `Tabs/table_descriptives.md` (plus `cache/table_descriptives_{continuous,categorical,genre,state}.csv`) | `Scripts/main/make_table_descriptives.R` | none (reads `dta/analysis_model_input.dta` and the genre-level caches) |
+| Supp. platform | `Tabs/table_platform_supplementary.md` (plus `cache/table_platform_supplementary_{raw,collapsed}.csv`) | `Scripts/main/make_table_platform_supplementary.R` | none (reads `dta/genresobjects_processed.dta` and the model input) |
 | 2 | `Tabs/table2_overclaim.md` | `Scripts/main/make_tables.R` | M1 v2 |
 | 3 | `Tabs/table3_underclaim.md` | `Scripts/main/make_tables.R` | M1 v2 |
 | 4 | `Tabs/table4_consistent.md` | `Scripts/main/make_tables.R` | M1 v2 |
@@ -117,7 +125,7 @@ rebuilds without the cluster.
 | :--- | :--- | :--- | :--- |
 | 1 | `Plots/fig1_state_prevalences.png` | `Scripts/main/figure_1_state_prevalences.R` | `cache/state_prevalences_marginal_m1.csv` only, no fit; rebuilt by `Scripts/main/check_state_prevalences.R` |
 | 2 | `Plots/fig2_profiles.png` | `Scripts/main/figure_2_profiles.R` | M1 v2 fit; writes `cache/purged_genre_profiles_credsummary.csv` |
-| 3 | `Plots/fig3_predicted_probs.png` | `Scripts/main/figure_3_predicted_probs.R` | `cache/childarts_predicted_probs_draws.csv.gz` (from job 1733163); half-eye plots of the 1,000 draws per arts level, no fit needed unless `RECOMPUTE <- TRUE`, which rebuilds the draw cache from the M1 v2 fit |
+| 3 | `Plots/fig3_predicted_probs.png` | `Scripts/main/figure_3_predicted_probs.R` | `cache/childarts_predicted_probs_draws.csv.gz` (from job 1733163); half-eye plots of the 1,000 draws per arts level in a single panel with a colour legend (6.5 × 3.2 in), no fit needed unless `RECOMPUTE <- TRUE`, which rebuilds the draw cache from the M1 v2 fit |
 | 4 | `Plots/fig4_capacity.png` | `Scripts/main/figure_4_capacity.R` | `dta/analysis_model_input.dta` only, no fit; writes `cache/capacity_by_arts.csv` (per-level `n`, means for liked and listened genres) |
 | 5 | `Plots/fig5_genre_odds_both.png` | `Scripts/main/figure_5_genre_odds_both_exposures.R` | `cache/m11_arts_slope_draws.csv` and `cache/m11_educ_slope_draws.csv`, rebuilds in seconds; writes `cache/odds_overclaiming_by_genre.csv` and `cache/odds_education_by_genre.csv`. One two-panel figure, each panel ordered by its own effect sizes. Paper Model 3 = M11 |
 | 6 | `Plots/fig6_popularity_vs_slopes.png` | `Scripts/main/figure_6_popularity_vs_slopes.R` | `cache/m1_genre_popularity_draws.csv` (baseline fit) and the M11 slope draws; writes `cache/popularity_slope_correlations.csv` and `cache/popularity_slope_points.csv`. Two panels, arts and education slopes against popularity |
@@ -170,7 +178,7 @@ named `*_corrected` file on some machines is stale and must not be used.
 | LKJ prior on the genre intercept–slope correlation, LKJ(1) and LKJ(4) vs LKJ(2) | `Scripts/main/fit_lkj_sensitivity.R` (+ `Scripts/main/post_lkj_sensitivity.R`) | `cache/sensitivity_lkj.csv` |
 | Quadratic arts term (M7) | `Scripts/main/fit_m7_arts_quadratic.R` (or `Scripts/main/post_m7_arts_quadratic.R` on the saved fit) | `cache/h2b_quadratic_arts.csv` |
 | Education slopes vs prestige (M6) | `Scripts/main/check_education_prestige_correlation.R` | `cache/m6_educ_prestige_correlations.csv`, `cache/m6_educ_genre_slopes.csv` |
-| Is the Figure 10 correlation mechanical? (slopes vs a race-built ordering; listening vs liking gradient) | `Scripts/main/check_education_slope_antitautology.R` | `cache/m6_educ_slope_antitautology_checks.csv` |
+| Is the Figure 10 correlation mechanical? (listening vs liking gradient; the race-built ordering check was dropped 2026-11-20) | `Scripts/main/check_education_slope_antitautology.R` | `cache/m6_educ_slope_antitautology_checks.csv` |
 | Education × genre prestige interaction as a model-level test of the Figure 10 gradient (M9) | `Scripts/main/fit_m9_education_by_prestige.R` | `cache/educ_prestige_test.csv` |
 | Covariate-averaged prevalence of the four engagement states | `Scripts/main/check_state_prevalences.R` | `cache/state_prevalences_marginal_m1.csv` |
 | Paired loo comparison of M6 against M5 | `Scripts/main/post_m6_vs_m5_loo.R` | `cache/m6_vs_m5_loo_compare.csv` |

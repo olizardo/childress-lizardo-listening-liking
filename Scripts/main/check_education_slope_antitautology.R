@@ -5,17 +5,15 @@
 #'   could therefore suspect that the strong correlation reported in the text
 #'   is true by definition. This script assembles the checks that rule that out.
 #'
-#'   Check 1 (external ordering). Correlate the genre education slopes with the
-#'   racial preference ratio, which is built from a race contrast and shares no
-#'   variable with education. A mechanical education artifact would not track
-#'   the race ordering; an education-specific gradient should be near zero
-#'   against it.
-#'
-#'   Check 2 (listening channel). Overclaiming is liking without listening, so
+#'   Check (listening channel). Overclaiming is liking without listening, so
 #'   the education slope of the LikeOnly-vs-Neither contrast contains information
 #'   the College Preference Ratio does not: the genre's listening gradient. If
 #'   the slope were pinned by the liking gradient alone, the listening gradient
 #'   would carry no weight conditional on the liking gradient. It does.
+#'
+#'   The external-ordering check against the racial preference ratio that this
+#'   script used to run was dropped with that measure on 2026-11-20; the
+#'   education-built ratio below is kept as the same-medians comparator.
 #'
 #'   Inputs (both local, no fit required):
 #'     cache/m6_educ_genre_slopes.csv  (from Scripts/main/check_education_prestige_correlation.R)
@@ -36,21 +34,10 @@ stopifnot(nrow(slopes) == 20)
 slopes <- slopes |>
   mutate(or_educ = exp(educ_slope_med * 5))
 
-# --- Check 1: correlation with an ordering not built from education ----------
-r_race <- cor(slopes$or_educ, slopes$ratio_black, method = "pearson")
-rho_race <- cor(slopes$or_educ, slopes$ratio_black, method = "spearman")
-
-set.seed(5271)
-bs <- replicate(5000, {
-  i <- sample.int(20, 20, replace = TRUE)
-  cor(slopes$or_educ[i], slopes$ratio_black[i], method = "pearson")
-})
-bs_ci <- quantile(bs, c(0.025, 0.975), na.rm = TRUE)
-
-# Comparator on the same medians: the education-built ratio.
+# Same-medians comparator: the education-built ratio.
 r_cpr <- cor(slopes$or_educ, slopes$ratio_col, method = "pearson")
 
-# --- Check 2: raw liking and listening gradients per genre -------------------
+# --- Raw liking and listening gradients per genre ----------------------------
 genre_names <- c(
   "1" = "Swing/Big Band", "2" = "Bluegrass", "3" = "R&B/Blues", "4" = "Classic Rock",
   "5" = "Classical", "6" = "Contemporary Pop", "7" = "Contemporary Rock", "8" = "Country",
@@ -92,10 +79,6 @@ coef_lis <- summary(fit_lis)$coefficients
 # --- Report ------------------------------------------------------------------
 out <- data.frame(
   Statistic = c(
-    "Pearson r (educ slope vs racial preference ratio)",
-    "Spearman rho (educ slope vs racial preference ratio)",
-    "Bootstrap 95% CI lower (educ slope vs racial preference ratio)",
-    "Bootstrap 95% CI upper (educ slope vs racial preference ratio)",
     "Pearson r (educ slope vs College Preference Ratio, medians)",
     "Pearson r (educ slope vs raw liking gradient)",
     "Pearson r (educ slope vs raw listening gradient)",
@@ -103,7 +86,6 @@ out <- data.frame(
     "SE on listening gradient"
   ),
   Value = round(c(
-    r_race, rho_race, bs_ci[1], bs_ci[2],
     r_cpr,
     cor(m$educ_slope_med, m$like_grad),
     cor(m$educ_slope_med, m$lis_grad),

@@ -17,7 +17,10 @@ library(tidyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta")
+out_stem <- Sys.getenv("PA_OUT_STEM", "m1_corrected_v2")
+cat("Input:", Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta"), "| output stem:", out_stem, "\n")
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta"))
 df_long$id <- as.factor(df_long$id)
 df_long$genre_id <- as.factor(df_long$genre_id)
 df_long$engagement_state <- factor(
@@ -75,7 +78,7 @@ fit <- brm(
   warmup = 2500,
   control = list(adapt_delta = 0.995, max_treedepth = 13),
   backend = "cmdstanr",
-  file = "rds/model_brms_m1_corrected_v2",
+  file = file.path("rds", paste0("model_brms_", out_stem)),
   file_refit = "always",
   seed = 6113
 )
@@ -84,7 +87,7 @@ print(summary(fit))
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m1_corrected_v2.rds")
+saveRDS(waic_res, file.path("rds", paste0("waic_", out_stem, ".rds")))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m1_corrected_v2.rds")
+saveRDS(fit, file.path("rds", paste0("model_brms_", out_stem, ".rds")))
 cat("Done: rds/model_brms_m1_corrected_v2.rds\n")

@@ -19,15 +19,14 @@
 #'   Output: Plots/fig3_predicted_probs.png
 #' @details The draw file is a separate 1,000-draw subsample, so its medians
 #'   agree with cache/childarts_predicted_probs.csv to about 0.003 and the tails
-#'   differ by that much. The four states sit in one row of four panels, in the
-#'   order Neither, Overclaiming, Consistent Engagement, Underclaiming, at the
-#'   6.5 in text-column width; the panel titles are therefore the short state
-#'   names, since the parenthetical versions clip at this size. Panels carry
-#'   free x scales: on a shared scale the Listen Only distributions (about 1.2%
-#'   to 3.4%) collapse to a spike beside
-#'   Neither's 33% to 62%, and the per-level spread is the point of the figure.
-#'   Set RECOMPUTE <- TRUE to rebuild the draw file from the fit (needs 24-40 GB
-#'   to load the fit).
+#'   differ by that much. The four states share one panel and one x scale, in
+#'   the order Neither, Overclaiming, Consistent Engagement, Underclaiming, with
+#'   a colour legend below; the four rows of each arts level are dodged so the
+#'   states do not overlap. Because the states differ by an order of magnitude
+#'   (Underclaiming runs about 1.2% to 3.4%, Neither about 33% to 62%), the two
+#'   small states read as points with little visible slab; a four-panel version
+#'   with free x scales shows their shape instead. Set RECOMPUTE <- TRUE to
+#'   rebuild the draw file from the fit (needs 24-40 GB to load the fit).
 
 suppressMessages({
   library(dplyr)
@@ -90,8 +89,7 @@ if (RECOMPUTE || !file.exists(draws_path)) {
 stopifnot(nrow(draws_df) == 28000, all(draws_df$child_arts %in% 1:7))
 
 state_levels <- c("Neither", "LikeOnly", "Both", "ListenOnly")
-# short panel titles: the four go in one row at the 6.5 in text width, where
-# the long parenthetical titles clip
+# legend labels: short state names, since the parenthetical versions are long
 state_labels <- c(
   "Neither" = "Neither",
   "LikeOnly" = "Overclaiming",
@@ -111,28 +109,18 @@ plot_df <- draws_df |>
     arts = factor(child_arts, levels = 1:7)
   )
 
-# invisible point at zero in every panel so each free x scale starts at 0
-zero_anchor <- data.frame(
-  state = factor(levels(plot_df$state), levels = levels(plot_df$state)),
-  prob = 0,
-  arts = factor("1", levels = levels(plot_df$arts))
-)
+# a blank row at zero keeps the single x scale anchored at a true zero
+zero_anchor <- data.frame(state = levels(plot_df$state)[1], prob = 0, arts = factor("1", levels = levels(plot_df$arts)))
 
 p_pred <- ggplot(plot_df, aes(x = prob, y = arts, fill = state, color = state)) +
   geom_blank(data = zero_anchor, aes(x = prob, y = arts), inherit.aes = FALSE) +
   stat_halfeye(
     .width = c(0.5, 0.95),
     point_interval = median_qi,
-    slab_alpha = 0.45, slab_colour = NA, alpha = 0.9, point_size = 1.1
+    slab_alpha = 0.45, slab_colour = NA, alpha = 0.9, point_size = 1.0,
+    # separate the four states within each arts level
+    position = position_dodge(width = 0.7)
   ) +
-  # free x scales: Listen Only would collapse to a spike on a shared scale
-  facet_wrap(~state, scales = "free_x", ncol = 4,
-             # the third title needs two lines at this panel width
-             labeller = as_labeller(c(
-               "Neither" = "Neither", "Overclaiming" = "Overclaiming",
-               "Consistent Engagement" = "Consistent\nEngagement",
-               "Underclaiming" = "Underclaiming"
-             ))) +
   # level 1 at the bottom, 7 at the top; labels are named so they attach correctly
   scale_y_discrete(
     limits = levels(plot_df$arts),
@@ -142,11 +130,10 @@ p_pred <- ggplot(plot_df, aes(x = prob, y = arts, fill = state, color = state)) 
     )
   ) +
   scale_x_continuous(labels = scales::percent,
-                     # always label the zero the panels start from
                      breaks = function(lims) sort(unique(c(0, scales::breaks_pretty(n = 3)(lims)))),
-                     expand = expansion(mult = c(0, 0.08))) +
-  scale_fill_manual(values = state_colors, guide = "none") +
-  scale_color_manual(values = state_colors, guide = "none") +
+                     expand = expansion(mult = c(0, 0.03))) +
+  scale_fill_manual(values = state_colors, name = NULL) +
+  scale_color_manual(values = state_colors, name = NULL) +
   labs(
     title = "Predicted Engagement-State Probabilities by Childhood Arts Exposure",
     subtitle = paste("Model 1 (crossed random intercepts); half-eyes show 1,000 posterior draws per arts level,",
@@ -159,15 +146,18 @@ p_pred <- ggplot(plot_df, aes(x = prob, y = arts, fill = state, color = state)) 
   theme(
     plot.title = element_text(face = "bold", size = 10),
     plot.subtitle = element_text(size = 6.5, color = "gray30"),
-    strip.text = element_text(face = "bold", size = 8),
     axis.title = element_text(size = 8),
-    # room between panels so neighbouring x tick labels do not collide
-    panel.spacing.x = unit(14, "pt"),
+    legend.position = "bottom",
+    legend.key.width = unit(14, "pt"),
+    legend.text = element_text(size = 7.5),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.spacing = unit(2, "pt"),
+    plot.margin = margin(4, 6, 2, 2),
     panel.grid.major.x = element_blank(),
     panel.grid.minor = element_blank()
   )
 
 dir.create("Plots", showWarnings = FALSE)
 ggsave("Plots/fig3_predicted_probs.png", p_pred,
-       width = 6.5, height = 2.6, dpi = 300, bg = "white")
+       width = 6.5, height = 3.2, dpi = 300, bg = "white")
 cat("Saved Plots/fig3_predicted_probs.png\n")

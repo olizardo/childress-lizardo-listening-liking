@@ -40,11 +40,11 @@ get_loo <- function(fit_path, loo_path) {
 
 models <- list(
   "M4 (overclaiming & consistent slopes)" =
-    list(fit = "rds/model_brms_m4_corrected.rds", loo = "rds/loo_m4_corrected.rds"),
+    list(fit = "rds/original_sample_1450/model_brms_m4_corrected.rds", loo = "rds/original_sample_1450/loo_m4_corrected.rds"),
   "M5 (full crossed slopes)" =
-    list(fit = "rds/model_brms_m5_corrected.rds", loo = "rds/loo_m5_corrected.rds"),
+    list(fit = "rds/original_sample_1450/model_brms_m5_corrected.rds", loo = "rds/original_sample_1450/loo_m5_corrected.rds"),
   "M6 (full slopes + education slopes)" =
-    list(fit = "rds/model_brms_m6_educslopes.rds", loo = "rds/loo_m6_educslopes.rds")
+    list(fit = "rds/original_sample_1450/model_brms_m6_educslopes.rds", loo = "rds/original_sample_1450/loo_m6_educslopes.rds")
 )
 
 loos <- lapply(models, function(m) get_loo(m$fit, m$loo))

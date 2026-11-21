@@ -37,7 +37,7 @@ genre_names <- c(
 )
 
 cat("Loading rds/model_brms_m17_race_slopes.rds ...\n")
-fit <- readRDS("rds/model_brms_m17_race_slopes.rds")
+fit <- readRDS(Sys.getenv("PA_M17_FIT", "rds/model_brms_m17_race_slopes_imp.rds"))
 
 dr <- as_draws_matrix(fit)
 cn <- colnames(dr)
@@ -141,7 +141,7 @@ for (nm in names(states)) {
   )
 }
 summary_out <- bind_rows(rows)
-write.csv(summary_out, "cache/m17_race_slope_summary.csv", row.names = FALSE)
+write.csv(summary_out, "cache/m17_race_slope_summary_imp.csv", row.names = FALSE)
 
 # ---- Per-genre totals ------------------------------------------------------
 genre_out <- bind_rows(
@@ -157,7 +157,7 @@ genre_out <- bind_rows(
     .groups = "drop"
   ) |>
   arrange(State, desc(slope_med))
-write.csv(genre_out, "cache/m17_genre_race_slopes.csv", row.names = FALSE)
+write.csv(genre_out, "cache/m17_genre_race_slopes_imp.csv", row.names = FALSE)
 
 # Draw-level totals for the half-eye figure, the same shape as
 # cache/m11_arts_slope_draws.csv so figure_14 can reuse the Figure 5 idiom.
@@ -168,7 +168,7 @@ slope_draws <- bind_rows(
 ) |>
   select(State, .draw, genre_name, total_slope = total) |>
   mutate(odds_ratio = exp(total_slope))
-write.csv(slope_draws, "cache/m17_genre_race_slope_draws.csv", row.names = FALSE)
+write.csv(slope_draws, "cache/m17_genre_race_slope_draws_imp.csv", row.names = FALSE)
 cat("Rows written:", nrow(slope_draws), "\n")
 
 # ---- Console summary ------------------------------------------------------

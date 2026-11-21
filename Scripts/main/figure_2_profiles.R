@@ -24,10 +24,10 @@ library(tidyr)
 cat("Loading Bayesian Model 1 (Crossed Random Intercepts -- baseline specification)...\n")
 if (exists("m_intercepts")) {
   model_fit <- m_intercepts
-} else if (file.exists("rds/model_brms_m1_corrected_v2.rds")) {
-  model_fit <- readRDS("rds/model_brms_m1_corrected_v2.rds")
+} else if (file.exists("rds/model_brms_m1_corrected_v2_imp.rds")) {
+  model_fit <- readRDS("rds/model_brms_m1_corrected_v2_imp.rds")
 } else {
-  stop("Model file rds/model_brms_m1_corrected_v2.rds not found.")
+  stop("Model file rds/model_brms_m1_corrected_v2_imp.rds not found.")
 }
 
 draws_df <- as_draws_df(model_fit)

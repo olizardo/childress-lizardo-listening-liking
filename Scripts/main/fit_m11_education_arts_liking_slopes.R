@@ -14,7 +14,11 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta")
+out_stem <- Sys.getenv("PA_OUT_STEM", "m11_educarts_liking")
+cache_suffix <- Sys.getenv("PA_CACHE_SUFFIX", "")
+cat("Input:", Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta"), "| output stem:", out_stem, "\n")
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input.dta"))
 df_long$id <- as.factor(df_long$id)
 df_long$genre_id <- as.factor(df_long$genre_id)
 df_long$engagement_state <- factor(
@@ -80,14 +84,14 @@ fit <- brm(
   seed = 7342,
   backend = "cmdstanr",
   control = list(adapt_delta = 0.98, max_treedepth = 14),
-  file = "rds/model_brms_m11_educarts_liking",
+  file = file.path("rds", paste0("model_brms_", out_stem)),
   file_refit = "always"
 )
 
 print(summary(fit))
 
 # Diagnostics snapshot for cache/diagnostics_m11.txt
-sink("cache/diagnostics_m11.txt")
+sink(paste0("cache/diagnostics_m11", cache_suffix, ".txt"))
 cat("== Model 11 (restricted arts and education slopes), corrected data ==\n")
 print(rhat(fit))
 print(neff_ratio(fit))
@@ -98,7 +102,7 @@ sink()
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m11_educarts_liking.rds")
+saveRDS(waic_res, file.path("rds", paste0("waic_", out_stem, ".rds")))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m11_educarts_liking.rds")
+saveRDS(fit, file.path("rds", paste0("model_brms_", out_stem, ".rds")))
 cat("Done: rds/model_brms_m11_educarts_liking.rds\n")

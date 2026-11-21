@@ -20,7 +20,7 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta") |>
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input_imputed.dta")) |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -91,13 +91,13 @@ dir.create("rds", showWarnings = FALSE)
 dir.create("cache", showWarnings = FALSE)
 
 cat("Fitting corrected Model 5 variant with lkj(1) (uniform prior)...\n")
-fit_lkj1 <- fit_with_lkj(1, "rds/model_brms_m5_lkj1_corrected", seed = 3081)
+fit_lkj1 <- fit_with_lkj(1, "rds/model_brms_m5_lkj1_corrected_imp", seed = 3081)
 
 cat("Fitting corrected Model 5 variant with lkj(4) (stronger shrinkage toward 0)...\n")
-fit_lkj4 <- fit_with_lkj(4, "rds/model_brms_m5_lkj4_corrected", seed = 6650)
+fit_lkj4 <- fit_with_lkj(4, "rds/model_brms_m5_lkj4_corrected_imp", seed = 6650)
 
 cat("Loading corrected Model 5 (lkj(2)) fit for comparison...\n")
-fit_lkj2 <- readRDS("rds/model_brms_m5_corrected.rds")
+fit_lkj2 <- readRDS(Sys.getenv("PA_M5_FIT", "rds/model_brms_m5_corrected_imp.rds"))
 
 extract_cor <- function(fit, label) {
   draws <- brms::as_draws_df(fit)
@@ -123,7 +123,7 @@ comparison <- bind_rows(
   extract_cor(fit_lkj4, "LKJ(4) - shrink toward 0")
 )
 
-write.csv(comparison, "cache/sensitivity_lkj.csv", row.names = FALSE)
+write.csv(comparison, "cache/sensitivity_lkj_imp.csv", row.names = FALSE)
 cat("\n===== GENRE-LEVEL LIKEONLY INTERCEPT-SLOPE CORRELATION ACROSS LKJ PRIORS =====\n")
 print(comparison)
 cat("================================================================================\n")

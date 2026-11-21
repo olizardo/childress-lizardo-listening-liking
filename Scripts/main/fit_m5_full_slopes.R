@@ -15,7 +15,12 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta")
+# Imputed-sample support (2026-11-21): PA_INPUT / PA_OUT_STEM follow the
+# pattern of fit_m1_baseline.R; defaults select the imputed sample.
+stem <- Sys.getenv("PA_OUT_STEM", "m5_corrected_imp")
+sfx <- if (grepl("_imp$", stem)) "_imp" else ""
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input_imputed.dta"))
 df_long$id <- as.factor(df_long$id)
 df_long$genre_id <- as.factor(df_long$genre_id)
 df_long$engagement_state <- factor(
@@ -83,7 +88,7 @@ print(summary(fit))
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m5_corrected.rds")
+saveRDS(waic_res, paste0("rds/waic_", stem, ".rds"))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m5_corrected.rds")
+saveRDS(fit, paste0("rds/model_brms_", stem, ".rds"))
 cat("Done: rds/model_brms_m5_corrected.rds\n")

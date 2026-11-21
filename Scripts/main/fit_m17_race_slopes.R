@@ -15,7 +15,12 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long <- read_dta("dta/analysis_model_input.dta")
+# Imputed-sample support (2026-11-21): PA_INPUT / PA_OUT_STEM follow the
+# pattern of fit_m1_baseline.R; defaults select the imputed sample.
+stem <- Sys.getenv("PA_OUT_STEM", "m17_race_slopes_imp")
+sfx <- if (grepl("_imp$", stem)) "_imp" else ""
+
+df_long <- read_dta(Sys.getenv("PA_INPUT", "dta/analysis_model_input_imputed.dta"))
 df_long$id <- as.factor(df_long$id)
 df_long$genre_id <- as.factor(df_long$genre_id)
 df_long$engagement_state <- factor(
@@ -94,7 +99,7 @@ fit <- brm(
 print(summary(fit))
 
 # Diagnostics snapshot for cache/diagnostics_m17.txt
-sink("cache/diagnostics_m17.txt")
+sink(paste0("cache/diagnostics_m17", sfx, ".txt"))
 cat("== Model 17 (race-specific genre slopes), corrected data ==\n")
 print(rhat(fit))
 print(neff_ratio(fit))
@@ -105,7 +110,7 @@ sink()
 
 cat("Computing WAIC...\n")
 waic_res <- waic(fit)
-saveRDS(waic_res, "rds/waic_m17_race_slopes.rds")
+saveRDS(waic_res, paste0("rds/waic_", stem, ".rds"))
 fit$criteria$waic <- waic_res
-saveRDS(fit, "rds/model_brms_m17_race_slopes.rds")
+saveRDS(fit, paste0("rds/model_brms_", stem, ".rds"))
 cat("Done: rds/model_brms_m17_race_slopes.rds\n")

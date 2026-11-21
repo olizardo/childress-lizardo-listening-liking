@@ -34,7 +34,7 @@ genre_names <- c(
 cat("Loading M6 fit...\n")
 fit <- readRDS("rds/model_brms_m6_educslopes.rds")
 prest <- readRDS("rds/ame_genre_constrained.rds") |>
-  select(genre_name, ratio_col, ratio_black)
+  select(genre_name, ratio_col)
 
 tb <- fit |>
   spread_draws(

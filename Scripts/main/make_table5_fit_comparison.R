@@ -79,21 +79,21 @@ paper_role <- setNames(c(
 ), labels)   # keyed by labels, in the same order, so the text can carry the UI multiplication sign
 
 waic_paths <- c(
-  "rds/waic_m1_corrected_v2.rds",
-  sprintf("rds/waic_m%d_corrected.rds", 2:5),
-  "rds/waic_m6_educslopes.rds",
-  "rds/waic_m7_artsquad.rds",
-  "rds/waic_m8_prestigeslopes.rds",
-  "rds/waic_m9_educprestige.rds",
-  "rds/waic_m10_educslopes_liking.rds",
-  "rds/waic_m11_educarts_liking.rds",
-  "rds/waic_m12_arts_mods_listened.rds",
-  "rds/waic_m13_both_moderators.rds",
-  "rds/waic_m14_both_mods_restricted.rds",
-  "rds/waic_m15_interactions_liking.rds",
-  "rds/waic_m17_race_slopes.rds",
-  "rds/waic_m18_both_curvature.rds",
-  "rds/waic_m19_poparts_eduprestige.rds"
+  "rds/original_sample_1450/waic_m1_corrected_v2.rds",
+  sprintf("rds/original_sample_1450/waic_m%d_corrected.rds", 2:5),
+  "rds/original_sample_1450/waic_m6_educslopes.rds",
+  "rds/original_sample_1450/waic_m7_artsquad.rds",
+  "rds/original_sample_1450/waic_m8_prestigeslopes.rds",
+  "rds/original_sample_1450/waic_m9_educprestige.rds",
+  "rds/original_sample_1450/waic_m10_educslopes_liking.rds",
+  "rds/original_sample_1450/waic_m11_educarts_liking.rds",
+  "rds/original_sample_1450/waic_m12_arts_mods_listened.rds",
+  "rds/original_sample_1450/waic_m13_both_moderators.rds",
+  "rds/original_sample_1450/waic_m14_both_mods_restricted.rds",
+  "rds/original_sample_1450/waic_m15_interactions_liking.rds",
+  "rds/original_sample_1450/waic_m17_race_slopes.rds",
+  "rds/original_sample_1450/waic_m18_both_curvature.rds",
+  "rds/original_sample_1450/waic_m19_poparts_eduprestige.rds"
 )
 names(waic_paths) <- labels
 
@@ -103,7 +103,7 @@ if (length(missing)) {
           paste(missing, collapse = ", "), call. = FALSE)
   waic_paths <- waic_paths[file.exists(waic_paths)]
 }
-stopifnot("rds/waic_m1_corrected_v2.rds" %in% waic_paths)  # baseline must be present
+stopifnot("rds/original_sample_1450/waic_m1_corrected_v2.rds" %in% waic_paths)  # baseline must be present
 labels_used <- names(waic_paths)
 
 waics <- setNames(lapply(waic_paths, readRDS), labels_used)  # lapply drops names; restore them

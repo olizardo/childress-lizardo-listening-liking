@@ -16,25 +16,25 @@ reduced <- data.frame(
     "1. Random Intercepts (Reference)",
     "2. Arts Random Slopes, Overclaiming and Consistent Engagement",
     "3. Arts and Education Random Slopes, Overclaiming and Consistent Engagement",
-    "4. Restricted Slopes with Both Ratio Interactions"
+    "4. Restricted Slopes with Matched Interactions"
   ),
   model = c(
     "1. Crossed Random Intercepts",
     "4. Constrained Slopes (Overclaiming & Consistent Engagement)",
     "11. Model 4 Structure, Arts & Education Slopes on Overclaiming & Consistent Engagement",
-    "14. Model 4 Structure, Arts and Education × College Preference Ratio"
+    "19. Model 11 Structure, Arts x Popularity and Education x College Preference Ratio"
   ),
   slopes = c(
     "None",
     "Arts: Overclaiming & Consistent Engagement",
     "Arts and education: Overclaiming & Consistent Engagement",
-    "Arts and education: Overclaiming & Consistent Engagement, both moderated by the ratio"
+    "Arts and education: Overclaiming & Consistent Engagement, with matched interactions (arts x popularity, education x College Preference Ratio)"
   ),
   waic = c(
-    "rds/waic_m1_corrected_v2.rds",
-    "rds/waic_m4_corrected.rds",
-    "rds/waic_m11_educarts_liking.rds",
-    "rds/waic_m14_both_mods_restricted.rds"
+    "rds/waic_m1_corrected_v2_imp.rds",
+    "rds/waic_m4_corrected_imp.rds",
+    "rds/waic_m11_educarts_liking_imp.rds",
+    "rds/waic_m19_poparts_eduprestige_imp.rds"
   ),
   stringsAsFactors = FALSE
 )
@@ -77,7 +77,7 @@ fmt <- out |>
          `Standard error of improvement`, `Improvement in standard errors`)
 
 sink("cache/table5_fit_reduced.md")
-cat("**Table 5 (reduced): paired comparison of four specifications against the random-intercepts baseline (28,655 obs / 1,450 respondents)**\n\n")
+cat("**Table 5 (reduced): paired comparison of four specifications against the random-intercepts baseline (32,431 obs / 1,645 respondents)**\n\n")
 cat("Improvements are paired expected log predictive density differences against ")
 cat("the random-intercepts baseline, computed from each model's per-observation ")
 cat("elpd_waic. The ratio column is a rough guide only.\n\n")

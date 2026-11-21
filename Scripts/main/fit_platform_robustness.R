@@ -3,7 +3,7 @@
 #'   baseline crossed random-intercepts specification (Model 1) on the
 #'   corrected model input twice more -- (a) dropping Winamp respondents
 #'   entirely, and (b) collapsing Winamp into "Other" -- and compares the
-#'   key child_arts coefficients against rds/model_brms_m1_corrected_v2.rds.
+#'   key child_arts coefficients against rds/model_brms_m1_corrected_v2_imp.rds.
 #'   Sampling settings match the corrected M1 v2 fit (iter 6000 /
 #'   warmup 2500, adapt_delta 0.995).
 #'   Output: rds/model_robustness_no_winamp_corrected.rds,
@@ -25,7 +25,7 @@ library(dplyr)
 cmdstanr::set_cmdstan_path("~/.cmdstan/cmdstan-2.33.1")
 
 cat("Loading corrected model input...\n")
-df_long_full <- read_dta("dta/analysis_model_input.dta") |>
+df_long_full <- read_dta("dta/analysis_model_input_imputed.dta") |>
   mutate(
     id = as.factor(id),
     genre_id = as.factor(genre_id),
@@ -156,7 +156,7 @@ rm(fit_collapsed)
 gc()
 
 comparison <- bind_rows(
-  extract_child_arts_from_file("rds/model_brms_m1_corrected_v2.rds",
+  extract_child_arts_from_file("rds/model_brms_m1_corrected_v2_imp.rds",
                                "Corrected M1 v2 (Winamp included, N=10)"),
   res_no_winamp,
   res_collapsed

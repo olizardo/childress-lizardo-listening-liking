@@ -16,6 +16,15 @@
 #     and drop out; respondents with 1-9 filled slots now contribute their
 #     Neither and LikeOnly rows, which the old NA-propagating code dropped
 #     (outcome-dependent selection).
+#   * race5 is rebuilt from the raw multi-select raceraw in
+#     dta/genresobjects.dta (added 2026-11-20). The precomputed race5 is NA for
+#     every respondent who ticked more than one category (n = 116), so the
+#     complete-case filter silently dropped all multiracial and White-Hispanic
+#     respondents. Recode rule: keep race5 where it is set; where it is missing
+#     and the respondent ticked Hispanic (code 5), assign Hispanic; remaining
+#     multiple selections go to Other/Mixed. That adds 98 respondents (1,450 ->
+#     1,548). Every fit and every cached quantity that reads this file predates
+#     the change and has to be rebuilt.
 #
 # Output: dta/analysis_model_input.dta (long person-genre format).
 # ==============================================================================
@@ -37,6 +46,43 @@ ccc[gf_cols] <- go[idx, gf_cols]
 ccc$stream_source <- go$stream_source[idx]
 
 ccc$id <- seq_len(nrow(ccc))
+
+# --- rebuild race5 from the raw multi-select item -----------------------------
+# The precomputed race5 is NA whenever more than one category was ticked (n =
+# 116), which dropped every multiracial and White-Hispanic respondent at the
+# complete-case filter. Hispanic takes precedence, remaining multiple
+# selections become Other/Mixed. See the header note.
+raw <- read_dta("dta/genresobjects.dta")
+raw_idx <- match(ccc$responseid, raw$responseid)
+stopifnot(sum(is.na(raw_idx)) == 0)
+ccc$raceraw <- raw$raceraw[raw_idx]
+ticked_hisp <- vapply(strsplit(as.character(ccc$raceraw), ","),
+                      function(z) "5" %in% trimws(z), logical(1))
+
+ccc$race5 <- as.integer(round(as.numeric(ccc$race5)))
+multi <- is.na(ccc$race5)
+ccc$race5[multi] <- ifelse(ticked_hisp[multi], 3L, 5L)
+
+cat("race5 rebuilt: recoded", sum(multi), "multi-category respondents (",
+    sum(multi & ticked_hisp), "to Hispanic,", sum(multi & !ticked_hisp),
+    "to Other/Mixed)\n")
+print(table(ccc$race5))
+
+# --- optional single-draw imputation of income and parental education ---------
+# PA_IMPUTE_ONCE=1 writes the sensitivity input (dta/analysis_model_input_imputed.dta)
+# instead of the complete-case file. The imputation is one stochastic draw per
+# gap, so standard errors ignore imputation uncertainty; see
+# Scripts/main/impute_income_parent_educ.R.
+IMPUTE <- identical(Sys.getenv("PA_IMPUTE_ONCE"), "1")
+ccc$income_use <- ccc$income
+parent_educ_fill <- rep(NA_real_, nrow(ccc))
+if (IMPUTE) {
+  source("Scripts/main/impute_income_parent_educ.R")
+  imp <- impute_income_parent_educ(ccc)
+  stopifnot(identical(as.character(imp$responseid), as.character(ccc$responseid)))
+  ccc$income_use <- dplyr::coalesce(ccc$income, imp$income_imp)
+  parent_educ_fill <- imp$parent_educ_imp
+}
 
 # --- liking / listening indicators --------------------------------------------
 genre_mapping <- list(
@@ -60,7 +106,7 @@ for (g in 1:20) {
 # --- long format ---------------------------------------------------------------
 df_long <- ccc %>%
   mutate(
-    parent_educ = pmax(mom_educ, dad_educ, na.rm = TRUE),
+    parent_educ = dplyr::coalesce(pmax(mom_educ, dad_educ, na.rm = TRUE), parent_educ_fill),
     platform = case_when(
       grepl("spotify", stream_source, ignore.case = TRUE) ~ "Spotify",
       grepl("itunes", stream_source, ignore.case = TRUE) ~ "iTunes",
@@ -71,7 +117,8 @@ df_long <- ccc %>%
       TRUE ~ "Other"
     )
   ) %>%
-  select(id, responseid, educ2, parent_educ, child_arts, agecat, female, income,
+  select(id, responseid, educ2, parent_educ, child_arts, agecat, female,
+         income = income_use,
          race5, platform, starts_with("like_g"), starts_with("listen_g")) %>%
   pivot_longer(
     cols = matches("^(like|listen)_g\\d+"),
@@ -103,9 +150,11 @@ df_long <- ccc %>%
     !is.na(platform)
   )
 
-write_dta(df_long, "dta/analysis_model_input.dta")
+out_path <- if (IMPUTE) "dta/analysis_model_input_imputed.dta" else
+  "dta/analysis_model_input.dta"
+write_dta(df_long, out_path)
 
-cat("Model input written to dta/analysis_model_input.dta\n")
+cat("Model input written to", out_path, "\n")
 cat("Rows:", nrow(df_long), "| Respondents:", n_distinct(df_long$id), "\n\n")
 cat("Engagement-state shares:\n")
 print(prop.table(table(df_long$engagement_state)))
