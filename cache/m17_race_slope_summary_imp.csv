@@ -1,0 +1,15 @@
+"State","Quantity","Median","CrI_2.5","CrI_97.5","p_bayes"
+"Overclaiming","Fixed coefficient (average genre)",0.243,-0.048,0.543,0.1022
+"Overclaiming","Random-slope SD",0.517,0.363,0.772,0
+"Overclaiming","Intercept-slope correlation",-0.111,-0.513,0.324,0.6122
+"Overclaiming","Genre intercept SD",0.733,0.543,1.053,0
+"Overclaiming","SD of the 20 total slopes",0.494,0.402,0.583,0
+"Overclaiming","Smallest total slope",-0.653,-1.063,-0.312,0
+"Overclaiming","Largest total slope",1.143,0.845,1.478,0
+"Underclaiming","Fixed coefficient (average genre)",0.327,0.019,0.627,0.0372
+"Underclaiming","Random-slope SD",0.097,0.005,0.364,0
+"Underclaiming","Intercept-slope correlation",-0.062,-0.812,0.743,0.8964
+"Underclaiming","Genre intercept SD",1.155,0.85,1.649,0
+"Underclaiming","SD of the 20 total slopes",0.093,0.005,0.321,0
+"Underclaiming","Smallest total slope",0.136,-0.41,0.501,0.5432
+"Underclaiming","Largest total slope",0.517,0.147,1.059,0.0058

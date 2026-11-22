@@ -1,0 +1,4 @@
+"Prior","Column","Mean","SD","CrI_2.5","CrI_97.5"
+"LKJ(1) - uniform","cor_genre_id__muLikeOnly_Intercept__muLikeOnly_child_arts",-0.747,0.116,-0.911,-0.471
+"LKJ(2) - corrected M5","cor_genre_id__muLikeOnly_Intercept__muLikeOnly_child_arts",-0.703,0.127,-0.89,-0.398
+"LKJ(4) - shrink toward 0","cor_genre_id__muLikeOnly_Intercept__muLikeOnly_child_arts",-0.618,0.144,-0.836,-0.281
