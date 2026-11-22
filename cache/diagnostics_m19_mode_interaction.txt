@@ -1,0 +1,5 @@
+== Model 19 + recall-mode interaction tiers (Free Recall vs Assisted) ==
+[1] 1.003483
+min bulk ESS ratio: 0.2136052 
+Divergences: 0 
+Max treedepth hits: 0 
