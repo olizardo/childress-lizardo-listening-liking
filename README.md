@@ -106,7 +106,7 @@ Slurm wrappers sit beside their R scripts (`Scripts/main/submit_<stem>.sh`).
 | Table | File | Script | Fits read |
 | :--- | :--- | :--- | :--- |
 | 1 | `Tabs/table1_wald.md` | `Scripts/main/make_tables.R` | M1 v2 |
-| 1b | `Tabs/table1b_wald_normality_check.md` | `Scripts/main/make_tables.R` | M1 v2 |
+| 1b | `cache/table1b_wald_normality_check.md` (diagnostic only, not a paper table; stale `Tabs/` copy archived 2026-11-21) | `Scripts/main/make_tables.R` | M1 v2 |
 | Desc | `Tabs/table_descriptives.md` (plus `cache/table_descriptives_{continuous,categorical,genre,state}.csv`) | `Scripts/main/make_table_descriptives.R` | none (reads `dta/analysis_model_input.dta` and the genre-level caches) |
 | Supp. platform | `Tabs/table_platform_supplementary.md` (plus `cache/table_platform_supplementary_{raw,collapsed}.csv`) | `Scripts/main/make_table_platform_supplementary.R` | none (reads `dta/genresobjects_processed.dta` and the model input) |
 | 2 | `Tabs/table2_overclaim.md` | `Scripts/main/make_tables.R` | M1 v2 |
@@ -114,6 +114,7 @@ Slurm wrappers sit beside their R scripts (`Scripts/main/submit_<stem>.sh`).
 | 4 | `Tabs/table4_consistent.md` | `Scripts/main/make_tables.R` | M1 v2 |
 | 5 | `Tabs/table5_fit.md`, `Tabs/table5_fit_raw.csv` (full ladder), `Tabs/table5_fit_reduced.md`, `Tabs/table5_fit_reduced.csv` (the doc's four rows) | `Scripts/main/make_table5_fit_comparison.R`, `Scripts/main/make_table5_reduced.R` | the `rds/waic_m*.rds` objects only (never the full fits) |
 | 6 | `Tabs/table_interactions_m19.md`, `Tabs/table_interactions_m19.csv` | `Scripts/main/make_table_interactions_m19.R` | M19 draws only (`cache/m19_moderator_draws.csv`) |
+| Mode balance | `Tabs/table_balance_recall_mode.csv` (plus `cache/balance_recall_mode.csv`) | `Scripts/main/check_recall_mode_balance.R` | none (reads `dta/analysis_model_input_imputed.dta` and `cache/imputed_covariates.csv`); pre-check for item 30, the M19 mode-interaction fit |
 
 The table scripts write to `Tabs/` (the earlier ones via `cache/`). Every
 fitted model now has a local `rds/waic_m*.rds`, so the full fifteen-row ladder
