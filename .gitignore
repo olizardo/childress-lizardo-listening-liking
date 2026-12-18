@@ -7,6 +7,7 @@
 
 # All fitted model objects stay local (too large for a replication repo)
 rds/*.rds
+rds/**/*.rds
 
 # Manuscript and local-only working files
 AGENTS.md
