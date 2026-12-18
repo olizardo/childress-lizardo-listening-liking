@@ -30,3 +30,12 @@ data_coding_issue_memo.md
 # Superseded material and handoff files stay local
 archive/
 zotero_import_missing.bib
+
+# Submission package and manuscript materials stay off the replication repo
+submission/
+logs/
+descriptives_and_platform_tables.docx
+*.pdf
+Rplots.pdf
+m18_both_quad_job.log
+{}/
